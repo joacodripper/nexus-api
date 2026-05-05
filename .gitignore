@@ -1,0 +1,12 @@
+# Entorno virtual
+venv/
+
+# Variables de entorno (Secretos)
+.env
+
+# Base de datos local
+db.sqlite3
+
+# Archivos cacheados de Python
+__pycache__/
+*.pyc
