@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework', # <--- Nuestro nuevo motor de APIs
+    'corsheaders',    # <--- Nuestro guardia de seguridad
 ]
 
 MIDDLEWARE = [
