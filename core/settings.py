@@ -41,7 +41,18 @@ INSTALLED_APPS = [
     'rest_framework', # <--- Nuestro nuevo motor de APIs
     'corsheaders',    # <--- Nuestro guardia de seguridad
     'workspace',   # <--- ¡Nuestro nuevo módulo!
+    'api',         # <--- Nuestra nueva app para la lógica de la API
+    'rest_framework.authtoken', # <--- Para manejar los tokens de login
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ]
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -124,4 +135,5 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 CORS_ALLOWED_ORIGINS = [
     "https://nexus-client-webcl.vercel.app",
+    "http://localhost:5173",
 ]
