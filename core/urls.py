@@ -1,14 +1,8 @@
 from django.contrib import admin
-from django.urls import path
-from django.http import JsonResponse
-
-def prueba_api(request):
-    return JsonResponse({
-        "mensaje": "¡Conexión exitosa! El backend en Render está hablando con el frontend.",
-        "status": "ok"
-    })
+from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/prueba/', prueba_api),
+    # Conectamos las URLs de nuestra nueva aplicación
+    path('api/', include('workspace.urls')), 
 ]
