@@ -2,12 +2,16 @@ from rest_framework import viewsets, permissions, status, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
+from rest_framework.throttling import ScopedRateThrottle
 from django.contrib.auth import authenticate
 from .models import Project, Task
 from .serializers import ProjectSerializer, TaskSerializer, UserSerializer
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    # Máximo 10 intentos por minuto por IP (configurado en settings: 'auth')
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         serializer = UserSerializer(data=request.data)
@@ -19,6 +23,9 @@ class RegisterView(APIView):
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
+    # Máximo 10 intentos por minuto por IP (configurado en settings: 'auth')
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'auth'
 
     def post(self, request):
         username = request.data.get('username')
@@ -27,7 +34,7 @@ class LoginView(APIView):
         if user:
             token, created = Token.objects.get_or_create(user=user)
             return Response({'token': token.key, 'user_id': user.id, 'username': user.username})
-        return Response({'error': 'Invalid Credentials'}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({'error': 'Credenciales inválidas'}, status=status.HTTP_400_BAD_REQUEST)
 
 class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
@@ -46,8 +53,13 @@ class TaskViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        # Filter tasks by the project they belong to (only for projects the user owns)
-        return Task.objects.filter(project__owner=self.request.user)
+        # Only tasks from projects the user owns
+        queryset = Task.objects.filter(project__owner=self.request.user)
+        # Filtro opcional por proyecto: /tasks/?project=<id>
+        project_id = self.request.query_params.get('project')
+        if project_id:
+            queryset = queryset.filter(project_id=project_id)
+        return queryset
 
     def perform_create(self, serializer):
         # User must provide a project ID

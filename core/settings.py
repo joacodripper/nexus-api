@@ -13,20 +13,28 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carga las variables de un archivo .env en desarrollo (opcional en producción).
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-#56%ar8m4)(p=(=$%h@_5i4951$=2^$@$a#z@tf*15_rh)xk9('
+# EN PRODUCCIÓN (Render): define la variable SECRET_KEY. El valor de abajo es
+# solo un fallback de desarrollo y NUNCA debe usarse en producción.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-only-0fb4e8d2d5d0f3b16bd3064a7e6d3c9b2f5f7a8b1c2d3e4f5a6b7c8d9e0f1a2b')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# EN PRODUCCIÓN: pon DJANGO_DEBUG=false. Nunca corras con debug activado en producción.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = ['*']
+# EN PRODUCCIÓN: define ALLOWED_HOSTS separados por coma (ej: "nexus-api.onrender.com").
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 
 # Application definition
@@ -40,7 +48,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework', # <--- Nuestro nuevo motor de APIs
     'corsheaders',    # <--- Nuestro guardia de seguridad
-    'workspace',   # <--- ¡Nuestro nuevo módulo!
     'api',         # <--- Nuestra nueva app para la lógica de la API
     'rest_framework.authtoken', # <--- Para manejar los tokens de login
 ]
@@ -51,7 +58,15 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
-    ]
+    ],
+    # Limita peticiones anónimas (fuerza bruta en login/registro)
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/hour',
+        'auth': '10/min',
+    },
 }
 
 MIDDLEWARE = [
