@@ -2,6 +2,17 @@
 
 Backend de **Nexus**, una plataforma de gestión de proyectos y tareas. Construida con **Django 6 + Django REST Framework**, autenticación por **tokens** y **SQLite** por defecto.
 
+> 📖 **¿Acabas de formatear tu PC?** Consulta la [Guía de Restauración Rápida](GUIA_RESTAURACION.md) para levantarlo paso a paso.
+
+## Puesta en marcha rápida (desarrollo)
+```bash
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
 ## Endpoints principales
 
 | Método | Ruta | Descripción |
